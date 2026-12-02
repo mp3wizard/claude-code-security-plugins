@@ -10,7 +10,7 @@
 # object with hookSpecificOutput.additionalContext.
 set -u
 
-# Core scanners the skill drives. Optional/opt-in tools (mcp-scan, skillspector)
+# Core scanners the skill drives. Optional/opt-in tools (snyk-agent-scan, skillspector)
 # are intentionally omitted — their absence is expected, not worth flagging.
 CORE="gitleaks bandit semgrep trivy trufflehog osv-scanner"
 missing=""

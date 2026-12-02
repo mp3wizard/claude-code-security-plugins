@@ -49,8 +49,8 @@ brew install osv-scanner
 - **Optional tools** (conditional — scanner detects and skips gracefully if unavailable):
   - **CodeQL** — GitHub repos only. Requires [`gh` CLI](https://cli.github.com/) authenticated and a CodeQL workflow in `.github/workflows/`
   - **mcps-audit** — MCP projects only. Requires `npx` (`npm install -g npx`)
-  - **mcp-scan** — MCP security analysis. Requires `uvx` (`pip install uv` or `brew install uv`). **Opt-in only** — sends data to invariantlabs.ai API. Scanner always asks before running.
-  - **skillspector** — NVIDIA AI-skill scanner (71 patterns / 17 categories, SARIF output, risk score 0–100). Runs only when AI-skill artifacts (`*.skill`, `SKILL.md`, `AGENTS.md`) are present. Install: `uv tool install git+https://github.com/NVIDIA/skillspector.git` (update: `uv tool update skillspector`). From source (`git clone` + `make install`) or `make docker-build` also work, but a venv install only exposes `skillspector` on `PATH` while the venv is active — activate it (or symlink the binary) before scanning, or the pre-flight reports it missing. This plugin always runs it with `--no-llm` (local-only; skillspector itself uses an LLM unless told not to); **LLM-assisted mode is opt-in** and the scanner asks first, same privacy gate as mcp-scan.
+  - **snyk-agent-scan** (formerly mcp-scan) — MCP security analysis. Requires `uvx` (`pip install uv` or `brew install uv`) and `SNYK_TOKEN`. **Opt-in only** — sends data to api.snyk.io. Scanner always asks before running.
+  - **skillspector** — NVIDIA AI-skill scanner (71 patterns / 17 categories, SARIF output, risk score 0–100). Runs only when AI-skill artifacts (`*.skill`, `SKILL.md`, `AGENTS.md`) are present. Install: `uv tool install git+https://github.com/NVIDIA/skillspector.git` (update: `uv tool update skillspector`). From source (`git clone` + `make install`) or `make docker-build` also work, but a venv install only exposes `skillspector` on `PATH` while the venv is active — activate it (or symlink the binary) before scanning, or the pre-flight reports it missing. This plugin always runs it with `--no-llm` (local-only; skillspector itself uses an LLM unless told not to); **LLM-assisted mode is opt-in** and the scanner asks first, same privacy gate as snyk-agent-scan.
   - **security-audit**, **skill-security-auditor**, and **mcp-exfil-scan** — **bundled inside the `.skill` file**. No separate installation required.
   - **jq** — JSON parser used by mcp-exfil-scan. Optional — falls back to `python3` if unavailable. Install: `brew install jq`
 
@@ -255,7 +255,7 @@ Use `/agents` to see available agents and launch `claude-code-security-plugins:s
 | CodeQL | Deep semantic SAST via GitHub Actions | GitHub repos only |
 | mcps-audit | MCP skill/tool permission audit, prompt injection risks | MCP projects only |
 | OSV-Scanner | SCA — dependency vulnerabilities via OSV.dev database | Always run |
-| mcp-scan | MCP tool poisoning, prompt injection, rug pulls | Opt-in only (asks user) |
+| snyk-agent-scan (formerly mcp-scan) | MCP tool poisoning, prompt injection, rug pulls | Opt-in only (asks user) |
 | security-audit *(bundled)* | Claude config audit — hooks, MCP servers, skills, CLAUDE.md | Always run |
 | skill-security-auditor *(bundled)* | Skill/MCP deep analysis — prompt injection, allowed-tools risk, supply chain, risk score 0–100 | `.skill`/`SKILL.md` files present |
 | mcp-exfil-scan *(bundled)* | MCP exfiltration — tool poisoning, outbound data flow, exfil chains, env leaking, source trust, risk score 0–100 | Always run |

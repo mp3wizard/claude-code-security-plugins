@@ -5,7 +5,7 @@ argument-hint: "[path — defaults to the current directory]"
 
 Run the complete review pipeline on target `$ARGUMENTS` (if empty, use the current working directory).
 
-0. **Opt-ins, asked once up front.** In one AskUserQuestion, ask which network/LLM opt-ins to allow (all default off): mcp-scan, skillspector LLM mode, and **Jev** (TypeSafe cloud judgments — sends code snippets and claim text; requires `TYPESAFE_API_KEY`). Subagents cannot ask, so pass the answers into step 1. Then resolve the bundled script and a scratch dir (never write these files into the target):
+0. **Opt-ins, asked once up front.** In one AskUserQuestion, ask which network/LLM opt-ins to allow (all default off): snyk-agent-scan, skillspector LLM mode, and **Jev** (TypeSafe cloud judgments — sends code snippets and claim text; requires `TYPESAFE_API_KEY`). Subagents cannot ask, so pass the answers into step 1. Then resolve the bundled script and a scratch dir (never write these files into the target):
    ```bash
    JEV=""; for c in "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/.claude/skills/security-scanner/scripts/jev-annotate.py" \
      $(ls -d "$HOME"/.claude/plugins/cache/*/claude-code-security-plugins/*/.claude/skills/security-scanner/scripts/jev-annotate.py 2>/dev/null | sort -V -r) \
@@ -13,7 +13,7 @@ Run the complete review pipeline on target `$ARGUMENTS` (if empty, use the curre
    WORK=$(mktemp -d); echo "JEV=${JEV:-MISSING} WORK=$WORK"
    ```
    If `JEV` is MISSING, say so and skip every Jev/location step below (do not fail silently).
-1. **Agent review.** Launch the `security-analysis` agent (Agent tool, `subagent_type: claude-code-security-plugins:security-analysis`; fall back to `security-analysis` if the namespaced type is not listed) against the target. It runs the `security-scanner` skill itself as Phase 0 — do NOT also run `/security-scan`. Pass the user's opt-in answers for mcp-scan / skillspector LLM mode if they were given; otherwise the agent keeps both local-only.
+1. **Agent review.** Launch the `security-analysis` agent (Agent tool, `subagent_type: claude-code-security-plugins:security-analysis`; fall back to `security-analysis` if the namespaced type is not listed) against the target. It runs the `security-scanner` skill itself as Phase 0 — do NOT also run `/security-scan`. Pass the user's opt-in answers for snyk-agent-scan / skillspector LLM mode if they were given; otherwise the agent keeps both local-only.
 2. **Show the report.** Present the agent's report to the user as returned (executive summary first). Do not drop findings.
    - **Location check (always, no network).** Write each Section B finding as `{id, claim, file, line}` (claim = its Description, file:line = its Location; a range like `12-18` is fine) to `$WORK/agent-claims.json`, then run `python3 "$JEV" verify "$WORK/agent-claims.json" --target <target> --out "$WORK/agent-verify.json"` **without** `--send`. `invalid_location` = file missing, outside the target, or line past EOF — flag those findings as possibly fabricated.
    - **Jev claim check (only if Jev opted in).** Re-run the same command with `--send`. Show a verdict next to each finding (`verified` / `contradicted` / `unsupported`, `review` when unsure). Flag, never delete: a contradicted finding still appears, marked for human re-check.
