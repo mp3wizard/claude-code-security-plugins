@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.11.2] - 2026-12-02
+
+### Changed
+
+- mcp-scan renamed to snyk-agent-scan across skill, commands, hook and README (`uvx snyk-agent-scan@latest`; needs `SNYK_TOKEN`; uploads to api.snyk.io; `inspect` stays local-only).
+- Semgrep step 4b adds `p/bandit` for Python — `p/python` alone missed `eval` / `pickle.loads` in testing.
+
 ## [1.11.1] - 2026-10-18
 
 ### Changed
